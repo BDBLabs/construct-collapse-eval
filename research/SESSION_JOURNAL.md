@@ -40,3 +40,19 @@ Begin repository audit and source-document recovery. Then prioritize reward-tabl
 
 ### Integrity note
 No prior findings were independently rerun during this session. Numerical results in the baseline are transcribed from the repository's existing README/RESULTS descriptions and are marked as reported rather than independently verified.
+
+## 2026-12-20 — README housekeeping
+
+### Objective
+Bring the repository landing page into alignment with the current research state and the new continuity records.
+
+### Changes
+- Replaced the stale publication-plan and deadline language with an accurate active-research status.
+- Updated the README to describe the experiments currently represented in the repository.
+- Added direct links to the research baseline and session journal.
+- Documented the main validation caveats: extrapolated reward cells, synthetic scope, frontier assumptions, distribution shift, and outstanding reproducibility work.
+- Clarified that experiment commands are current entry points, not proof of a completed clean-environment reproduction.
+- Added explicit near-term research priorities and separated the later UI/end-user question from this paper's scope.
+
+### Verification
+The updated README was committed to the default branch. The repository landing page and research records should be treated as the current orientation point for future sessions.
