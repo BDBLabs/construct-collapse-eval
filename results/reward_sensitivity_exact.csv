@@ -1,0 +1,2 @@
+config_type,config_index,abstain_ambiguous,abstain_sufficient,clarify_insufficient,clarify_sufficient,scalar_epistemic_utility,scalar_selective_risk,scalar_unsupported_certainty_rate,scalar_coverage,crs_epistemic_utility,crs_selective_risk,crs_unsupported_certainty_rate,crs_coverage,crs_lambda,crs_constraint_met,risk_ratio_scalar_over_crs
+baseline,0,0.3,-0.3,0.6,-0.2,0.8177139999999999,0.17128666167207748,0.04829469757527311,0.540585,0.850006,0.06464431091296763,0.03102517985611511,0.46431,5.987796455156058,True,2.6496788232870996
