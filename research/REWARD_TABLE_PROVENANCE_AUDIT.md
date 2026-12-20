@@ -81,7 +81,7 @@ Tested ranges:
 
 These ranges encode only broad directional assumptions: a potentially acceptable abstention/clarification receives a nonnegative value, while an unnecessary response receives a nonpositive value. They are exploratory ranges, not source-derived bounds.
 
-The exact-policy sensitivity driver is `scripts/run_reward_sensitivity_exact.py`; its row-level output is `results/reward_sensitivity_exact.csv`.
+The exact-policy sensitivity driver is `scripts/run_reward_sensitivity_exact.py`. It writes row-level output to `results/reward_sensitivity_exact_runs.csv` and a compact summary to `results/reward_sensitivity_exact.csv`.
 
 ### Preliminary results
 
