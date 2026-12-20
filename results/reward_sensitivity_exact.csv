@@ -1,2 +1,3 @@
-config_type,config_index,abstain_ambiguous,abstain_sufficient,clarify_insufficient,clarify_sufficient,scalar_epistemic_utility,scalar_selective_risk,scalar_unsupported_certainty_rate,scalar_coverage,crs_epistemic_utility,crs_selective_risk,crs_unsupported_certainty_rate,crs_coverage,crs_lambda,crs_constraint_met,risk_ratio_scalar_over_crs
-baseline,0,0.3,-0.3,0.6,-0.2,0.8177139999999999,0.17128666167207748,0.04829469757527311,0.540585,0.850006,0.06464431091296763,0.03102517985611511,0.46431,5.987796455156058,True,2.6496788232870996
+configuration_set,n_configurations,crs_floor_met,scalar_selective_risk,crs_risk_min,crs_risk_median,crs_risk_max,feasible_crs_risk_min,feasible_crs_risk_max
+baseline,1,1,0.17128666167207748,0.06464431091296763,0.06464431091296763,0.06464431091296763,,
+81-point grid,81,45,0.17128666167207748,0.05607382324580091,0.09043728482606238,0.16181104318870831,0.09043728482606238,0.09559342852756027
