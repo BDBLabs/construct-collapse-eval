@@ -25,7 +25,7 @@ The results and their current interpretation are documented in [RESULTS.md](./RE
 
 ### Important research caveats
 
-1. **Reward-table provenance:** Six of the twelve evidence/action epistemic-reward cells are marked `DOC` (taken from the source experiment design) and six are marked `FILL` (extrapolated to complete the table). Sensitivity analysis of the `FILL` values is a priority before submission.
+1. **Reward-table provenance:** The source experiment design document has not yet been recovered. The README/RESULTS six-of-twelve statement also conflicts with the four evidence/action combinations visibly marked `FILL` in `sim.py`. See the [reward-table provenance audit](./research/REWARD_TABLE_PROVENANCE_AUDIT.md).
 2. **Synthetic setting:** The experiments demonstrate possible behavior under this model. They do not establish that a particular real-world training pipeline behaves the same way.
 3. **Frontier interpretation:** Claims about non-convexity and the limits of weighted-sum scalarization require explicit definitions of the attainable policy set, including whether randomized policies are allowed.
 4. **Distribution shift:** A population-level constraint calibrated under one evidence mixture may not transport to another. Category-specific constraints are not a universal solution.
@@ -37,6 +37,7 @@ The `research/` directory is the durable record of the research decisions and wo
 
 - [Research baseline](./research/CONSTRUCT_COLLAPSE_RESEARCH_BASELINE.md) — research question, working hypothesis, experimental model, reported findings, evidence ledger, limitations, paper scope, and validation gates.
 - [Session journal](./research/SESSION_JOURNAL.md) — dated record of progress, decisions, unresolved questions, and next steps.
+- [Reward-table provenance audit](./research/REWARD_TABLE_PROVENANCE_AUDIT.md) — source-document recovery status, reward-table discrepancy, and preliminary sensitivity analysis.
 
 As the project develops, substantive sessions should be recorded in the journal. New methodological decisions, corrections, sensitivity analyses, and manuscript artifacts should be preserved in the repository so the research does not depend on the continuity of a chat session.
 
@@ -62,6 +63,7 @@ uv run python scripts/run_tau_sweep.py
 uv run python scripts/run_exact_check.py
 uv run python scripts/run_distribution_shift_exact.py
 uv run python scripts/run_distribution_shift_reinforce.py
+uv run python scripts/run_reward_sensitivity_exact.py
 ```
 
 The intended relationship between scripts, result files, and sections is described in [RESULTS.md](./RESULTS.md). These commands document the current experiment entry points; a complete clean-environment reproduction has not yet been established as a release-level acceptance test.
@@ -88,8 +90,8 @@ README.md      # project overview, setup, and reproduction entry points
 
 ## Immediate research priorities
 
-1. Recover and archive the source experiment design document that defines the six `DOC` reward cells.
-2. Validate the six `FILL` reward cells and run documented sensitivity analyses.
+1. Recover and archive the source experiment design document and reconcile the DOC/FILL counting discrepancy.
+2. Expand reward sensitivity analysis across multiple seeds and through the REINFORCE training pipeline.
 3. Reproduce the reported results from a clean checkout and resolve the canonical category-constraint script.
 4. Audit the exact threshold derivation and formalize the frontier argument, including randomized-policy assumptions.
 5. Add or verify automated tests for reward logic, metrics, and analytic/simulation consistency.
