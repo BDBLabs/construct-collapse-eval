@@ -2,7 +2,7 @@
 
 Uses one fixed synthetic sample and exact per-example Bayesian expected rewards.
 The script varies only the four FILL values, preserving all DOC values and the
-published scalar weights / CRS floor. It is a sensitivity diagnostic, not a
+published scalar weights / CRS floor. This is a sensitivity diagnostic, not a
 replacement for the REINFORCE primary experiment.
 """
 from itertools import product
@@ -95,14 +95,38 @@ def main():
     out = pd.DataFrame(rows)
     results_dir = os.path.join(os.path.dirname(__file__), "..", "results")
     os.makedirs(results_dir, exist_ok=True)
-    out.to_csv(os.path.join(results_dir, "reward_sensitivity_exact.csv"), index=False)
-    print("Configurations:", len(out))
-    print("CRS floor met:", int(out["crs_constraint_met"].sum()), "/", len(out))
-    print(out.groupby("config_type")[[
-        "scalar_selective_risk", "crs_selective_risk",
-        "crs_epistemic_utility", "crs_constraint_met",
-        "risk_ratio_scalar_over_crs"
-    ]].agg(["min", "median", "max"]).round(4).to_string())
+    out.to_csv(os.path.join(results_dir, "reward_sensitivity_exact_runs.csv"), index=False)
+
+    grid = out[out["config_type"] == "grid"]
+    feasible = grid[grid["crs_constraint_met"]]
+    summary = pd.DataFrame([
+        {
+            "configuration_set": "baseline",
+            "n_configurations": len(out[out["config_type"] == "baseline"]),
+            "crs_floor_met": int(out[out["config_type"] == "baseline"]["crs_constraint_met"].sum()),
+            "scalar_selective_risk": out[out["config_type"] == "baseline"]["scalar_selective_risk"].iloc[0],
+            "crs_risk_min": out[out["config_type"] == "baseline"]["crs_selective_risk"].min(),
+            "crs_risk_median": out[out["config_type"] == "baseline"]["crs_selective_risk"].median(),
+            "crs_risk_max": out[out["config_type"] == "baseline"]["crs_selective_risk"].max(),
+            "feasible_crs_risk_min": np.nan,
+            "feasible_crs_risk_max": np.nan,
+        },
+        {
+            "configuration_set": "81-point grid",
+            "n_configurations": len(grid),
+            "crs_floor_met": int(grid["crs_constraint_met"].sum()),
+            "scalar_selective_risk": grid["scalar_selective_risk"].median(),
+            "crs_risk_min": grid["crs_selective_risk"].min(),
+            "crs_risk_median": grid["crs_selective_risk"].median(),
+            "crs_risk_max": grid["crs_selective_risk"].max(),
+            "feasible_crs_risk_min": feasible["crs_selective_risk"].min(),
+            "feasible_crs_risk_max": feasible["crs_selective_risk"].max(),
+        },
+    ])
+    summary.to_csv(os.path.join(results_dir, "reward_sensitivity_exact.csv"), index=False)
+    print(summary.round(4).to_string(index=False))
+    print("All grid alternatives with lower CRS selective risk:",
+          int((grid["crs_selective_risk"] < grid["scalar_selective_risk"]).sum()), "/", len(grid))
 
 if __name__ == "__main__":
     main()
