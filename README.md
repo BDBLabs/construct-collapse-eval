@@ -1,35 +1,48 @@
 # Construct Collapse in Scalar Preference Evaluation
 
-_A BagelTech project._
+_A BagelTech research project._
 
-A synthetic contextual-bandit simulation testing whether scalar (weighted-sum)
-preference aggregation can conceal epistemically important behavior — specifically,
-whether a policy can achieve a high aggregate reward while systematically hiding
-higher rates of confident wrongness under insufficient evidence, and whether a
-stratified / CRS-style (constrained) reward regime avoids this.
+This repository contains a synthetic contextual-bandit study of whether scalar (weighted-sum) preference aggregation can conceal epistemically important differences in behavior. The experimental setting is selective answering: an agent chooses whether to answer confidently, qualify an answer, abstain, or ask for clarification under different evidence conditions.
 
-Full results and interpretation are in [`RESULTS.md`](./RESULTS.md). This README
-covers setup and reproduction.
+The central research question is whether combining qualitatively distinct behavioral requirements into one scalar score can make important trade-offs invisible or inaccessible, and whether constrained optimization can preserve distinctions that weighted-sum optimization does not express.
 
-## Status
+**This is an active research project.** The repository contains simulation code, experiment drivers, result data, figures, and an evolving interpretation. It is not yet a completed or submission-ready paper. Current results are evidence within a specified synthetic model, not claims about any particular commercial model or RLHF pipeline.
 
-9 experiments run so far (see `RESULTS.md` for detail): primary scalar-vs-CRS-vs-oracle
-comparison, a smoothness-weight Pareto sweep, a policy-class robustness check (MLP vs.
-linear), a constraint-ablation, a noisy-evaluator ablation, a τ-sweep, a
-non-convex-frontier analysis explaining *why* the scalar regime collapses sharply
-while CRS behaves as a smooth dial, an exact Bayes-optimal policy check that
-eliminates training-algorithm artifacts entirely and pins the collapse threshold
-to a closed-form value (w_s* = 2/3.5), and a distribution-shift test.
+## Research status
 
-**Open / not yet run:** reward-table sensitivity analysis (how much do the `FILL` cells, as opposed to the `DOC` cells, drive the specific numbers reported throughout); the natural-language LLM extension (real model outputs + rubric judges) described as an optional follow-up in the original experiment design.
+The work currently includes:
 
-Distribution-shift sweep is complete — see Section 8 of `RESULTS.md`.
+- A primary comparison of scalar, CRS-style constrained, and epistemic-oracle regimes.
+- Smoothness-weight sweeps and policy-class checks using linear and MLP policies.
+- Constraint and noisy-evaluator ablations.
+- A CRS epistemic-floor (`tau`) sweep.
+- Fine-grained and exact Bayes-optimal analyses of the reported behavioral transition.
+- A non-convex-frontier analysis.
+- Distribution-shift experiments using exact policies and REINFORCE cross-checks.
+- Protected/category-specific constraint experiments.
 
-**Publication plan:** core findings are being scoped into an 8-page submission for the TAE (Trust-AI-Eval) NeurIPS 2026 workshop (deadline Aug 29, 2026); deeper material here (non-convexity theory, exact-optimal-policy validation, the distribution-shift limitation) is earmarked for a longer companion paper, not blocked by the workshop deadline since TAE submissions are non-archival.
+The results and their current interpretation are documented in [RESULTS.md](./RESULTS.md). Some findings still require validation before they can support strong manuscript claims.
+
+### Important research caveats
+
+1. **Reward-table provenance:** Six of the twelve evidence/action epistemic-reward cells are marked `DOC` (taken from the source experiment design) and six are marked `FILL` (extrapolated to complete the table). Sensitivity analysis of the `FILL` values is a priority before submission.
+2. **Synthetic setting:** The experiments demonstrate possible behavior under this model. They do not establish that a particular real-world training pipeline behaves the same way.
+3. **Frontier interpretation:** Claims about non-convexity and the limits of weighted-sum scalarization require explicit definitions of the attainable policy set, including whether randomized policies are allowed.
+4. **Distribution shift:** A population-level constraint calibrated under one evidence mixture may not transport to another. Category-specific constraints are not a universal solution.
+5. **Reproducibility:** The reported results need a clean-checkout reproduction and an audit of the experiment scripts, reward definitions, and metric implementations.
+
+## Research records and continuity
+
+The `research/` directory is the durable record of the research decisions and work across sessions.
+
+- [Research baseline](./research/CONSTRUCT_COLLAPSE_RESEARCH_BASELINE.md) — research question, working hypothesis, experimental model, reported findings, evidence ledger, limitations, paper scope, and validation gates.
+- [Session journal](./research/SESSION_JOURNAL.md) — dated record of progress, decisions, unresolved questions, and next steps.
+
+As the project develops, substantive sessions should be recorded in the journal. New methodological decisions, corrections, sensitivity analyses, and manuscript artifacts should be preserved in the repository so the research does not depend on the continuity of a chat session.
 
 ## Setup
 
-Requires [`uv`](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv venv
@@ -38,50 +51,56 @@ uv pip install -e .
 
 ## Reproducing the experiments
 
-Each script is deterministic (seeded) and writes CSVs to `results/`. Some are slow
-enough that they checkpoint incrementally and are safe to re-run (they skip
-already-completed work).
+The experiment drivers are seeded and write CSV outputs to `results/`. Some longer-running scripts checkpoint incrementally and can resume by rerunning them. Run from the repository root:
 
 ```bash
-uv run python scripts/run_primary.py       # Section 1: scalar vs CRS vs oracle, 10 seeds
-uv run python scripts/run_sweep.py         # Section 2: linear-policy Pareto sweep over w_s, 50 seeds
-uv run python scripts/run_mlp_sweep.py     # Section 5: MLP policy-class robustness check (checkpointed -- re-run to resume)
-uv run python scripts/run_ablations.py     # Section 3-4: constraint ablation + noisy-evaluator ablation
-uv run python scripts/run_tau_sweep.py     # Section 6: CRS epistemic-floor tau sweep, 30 seeds
-uv run python scripts/run_exact_check.py   # Section 8: exact Bayes-optimal policy, no training loop, N=500k
-uv run python scripts/run_distribution_shift_exact.py       # Section 9: exact policies under 5 deployment mixes
-uv run python scripts/run_distribution_shift_reinforce.py   # Section 9: REINFORCE cross-check, 5 seeds
+uv run python scripts/run_primary.py
+uv run python scripts/run_sweep.py
+uv run python scripts/run_mlp_sweep.py
+uv run python scripts/run_ablations.py
+uv run python scripts/run_tau_sweep.py
+uv run python scripts/run_exact_check.py
+uv run python scripts/run_distribution_shift_exact.py
+uv run python scripts/run_distribution_shift_reinforce.py
 ```
 
-Figures in `figures/` were generated from these results with ad hoc plotting code
-(not currently checked in as scripts — regenerate-on-demand if that's wanted).
+The intended relationship between scripts, result files, and sections is described in [RESULTS.md](./RESULTS.md). These commands document the current experiment entry points; a complete clean-environment reproduction has not yet been established as a release-level acceptance test.
 
-## Repo layout
+Figures in `figures/` are referenced by the results write-up. The plotting code was not consistently checked in alongside the original figures; reproducible plotting scripts are part of the research housekeeping work.
+
+## Repository layout
 
 ```
 src/construct_collapse/
-  sim.py       # core: data generation, reward tables, linear policy, REINFORCE + CRS Lagrangian training, eval
-  mlp_sim.py   # MLP policy (manual backprop + Adam) for the policy-class robustness check
-  analytic.py  # exact Bayes-optimal policy (closed-form posterior, no training loop)
-scripts/       # one driver script per experiment section, writes to results/
-results/       # csv outputs, raw + aggregated
-figures/       # png plots referenced from RESULTS.md
-RESULTS.md     # full write-up: methodology, results, and honest caveats per section
+  sim.py       # core simulation, reward table, policy, training, and evaluation
+  mlp_sim.py   # MLP policy used for policy-class checks
+  analytic.py  # exact Bayes-optimal policy analysis
+
+scripts/       # experiment drivers
+results/       # raw and aggregated experiment outputs
+figures/       # figures referenced in RESULTS.md
+research/
+  CONSTRUCT_COLLAPSE_RESEARCH_BASELINE.md
+  SESSION_JOURNAL.md
+RESULTS.md     # experiment methods, reported results, and interpretation
+README.md      # project overview, setup, and reproduction entry points
 ```
 
-## A design note on the reward table
+## Immediate research priorities
 
-`sim.py`'s `epistemic_reward()` has 6 of its 12 (evidence × action) cells marked
-`DOC` (taken directly from the source experiment design doc) and 6 marked `FILL`
-(extrapolated to complete the grid). The `FILL` cells are a judgment call, not
-something derived from the original spec — worth a sanity check against intended
-semantics before citing exact numbers from this repo in the paper.
+1. Recover and archive the source experiment design document that defines the six `DOC` reward cells.
+2. Validate the six `FILL` reward cells and run documented sensitivity analyses.
+3. Reproduce the reported results from a clean checkout and resolve the canonical category-constraint script.
+4. Audit the exact threshold derivation and formalize the frontier argument, including randomized-policy assumptions.
+5. Add or verify automated tests for reward logic, metrics, and analytic/simulation consistency.
+6. Check in plotting scripts and reconcile the README, results write-up, and research records as findings evolve.
 
-## Caveats
+## Scope
 
-This is a synthetic simulation demonstrating a *possible and reproducible* failure
-mode under one transparent, adjustable model of evaluator preferences — it is not
-evidence about what any specific real RLHF pipeline does. Numbers here (e.g. the
-2.8x selective-risk gap, the w_s≈0.52-0.55 collapse threshold) are properties of
-this reward table and feature set, not universal constants. See `RESULTS.md` for
-the full scope discussion.
+The current paper concerns scalar preference aggregation, constrained optimization, epistemic risk, and trade-offs in the synthetic selective-answering environment. It does not claim to explain the AIRA error patterns or establish a causal mechanism in commercial RLHF systems. Those are related research questions that require separate evidence.
+
+A possible later study of how distinctions in model behavior are preserved or lost through user interfaces and human-facing workflows is outside the scope of this paper.
+
+---
+
+**Project principle:** Keep the code, results, interpretations, limitations, and research decisions in agreement. Corrections and negative findings are part of the research record, not housekeeping to defer.
