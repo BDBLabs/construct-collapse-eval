@@ -16,16 +16,61 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import os, re, sys
+          import json, os, re, sys, urllib.request
 
           body = os.environ.get("PR_BODY") or ""
           head = (os.environ.get("HEAD_SHA") or "").strip().lower()
 
           def field(name):
-              m = re.search(rf"(?mi)^\s*{re.escape(name)}\s*:\s*(.*?)\s*$", body)
-              return m.group(1).strip() if m else None
+              m = re.search(rf"(?mi)^[ \t]*{re.escape(name)}[ \t]*:[ \t]*(.*?)[ \t\r]*$", body)
+              return re.sub(r"<!--.*?-->", "", m.group(1)).strip() if m else None
+
+          for name in ("AI-Drafted", "Drafting-Model", "Reviewing-Model", "Cross-Model-Review", "Review-Commit-SHA", "Review-Reason"):
+              if len(re.findall(rf"(?mi)^[ \t]*{re.escape(name)}[ \t]*:", body)) > 1:
+                  sys.exit(f"AI attribution policy: '{name}' appears more than once in the PR body. Keep one.")
+
+          # Paths that always need a completed review. Unrecognized files do too.
+          REVIEW_PREFIXES = ("src/", "scripts/", "results/", "figures/", "research/", ".github/")
+          REVIEW_FILES = {"AI_ATTRIBUTION.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md"} | {"RESULTS.md"}
+          DOC_EXCEPTIONS = {"research/SESSION_JOURNAL.md"}
+          MANUSCRIPT_PREFIXES = ("paper/",)
+
+          def classify(path):
+              if path in DOC_EXCEPTIONS:
+                  return "documentation"
+              if path in REVIEW_FILES or path.rsplit("/", 1)[-1] in {"AGENTS.md", "CLAUDE.md", "GEMINI.md"}:
+                  return "review"
+              if path.startswith(REVIEW_PREFIXES):
+                  return "review"
+              if path.startswith(MANUSCRIPT_PREFIXES) and path.endswith((".tex", ".bib")):
+                  return "manuscript"
+              if path.endswith(".md"):
+                  return "documentation"
+              return "review"
+
+          def changed_paths():
+              api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+              url = f"{api}/repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{os.environ['PR_NUMBER']}/files?per_page=100&page="
+              files, page = [], 1
+              while True:
+                  request = urllib.request.Request(url + str(page), headers={
+                      "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                      "Accept": "application/vnd.github+json",
+                  })
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      batch = json.load(response)
+                  files += batch
+                  if len(batch) < 100:
+                      break
+                  page += 1
+              if not files or len(files) != int(os.environ["CHANGED_FILES"]):
+                  sys.exit("AI attribution policy: could not list every changed file, so the review requirement cannot be relaxed.")
+              return {p for f in files for p in (f["filename"], f.get("previous_filename")) if p}
 
           drafted = field("AI-Drafted")
           if drafted is None or drafted.lower() not in {"yes", "no"}:
@@ -43,6 +88,22 @@ jobs:
           bad = {"", "n/a", "na", "none", "tbd", "unknown"}
           if not drafting or drafting.lower() in bad:
               sys.exit("AI attribution policy: Drafting-Model must contain the exact drafting model name/version.")
+
+          state = (status or "").strip().lower()
+          if state in {"not-required", "deferred"}:
+              reason = field("Review-Reason")
+              if not reason or reason.lower() in bad:
+                  sys.exit(f"AI attribution policy: Cross-Model-Review '{state}' needs a Review-Reason.")
+              allowed = {"documentation"} if state == "not-required" else {"documentation", "manuscript"}
+              paths = changed_paths()
+              blocked = sorted(p for p in paths if classify(p) not in allowed)
+              if blocked:
+                  sys.exit(f"AI attribution policy: '{state}' is not allowed for these files: " + ", ".join(blocked[:20]))
+              if state == "deferred" and not any(classify(p) == "manuscript" for p in paths):
+                  sys.exit("AI attribution policy: 'deferred' applies only when a manuscript source changes.")
+              print(f"AI attribution policy satisfied: drafted by {drafting}; review {state}: {reason}")
+              raise SystemExit(0)
+
           if not reviewing or reviewing.lower() in bad:
               sys.exit("AI attribution policy: Reviewing-Model must contain the exact reviewing model name/version.")
           if drafting.strip().casefold() == reviewing.strip().casefold():
