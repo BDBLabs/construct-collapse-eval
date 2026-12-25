@@ -46,10 +46,10 @@ This is a research repository. By owner directive (2026-12-25), the review requi
 - If a change falls into more than one category, the stricter rule applies.
 - Paths that always require a completed review: `src/`, `scripts/`, `results/`, `figures/`, `RESULTS.md`, and `research/` other than `research/SESSION_JOURNAL.md`, and all workflow and policy files. Any file type not recognized as documentation or manuscript source is treated the same way.
 - Manuscript sources are the `.tex` and `.bib` files in `paper/`, when that directory is added.
-- Documentation that changes a reported number, method, or research claim requires a completed review even though the automated check cannot detect it.
+- Documentation that changes a reported number, method, or research claim requires a completed review including in a README, even though the automated check cannot detect it.
 - `not-required` and `deferred` must be accompanied by a `Review-Reason`.
-- A manuscript must not be released or submitted until a different model has reviewed the final version. The reviewed commit must be recorded.
-- Changes to this policy also require the repository owner's approval.
+- A manuscript must not be released or submitted until a different model has reviewed the final version. Record the reviewing model and reviewed commit in the pull request that prepares the release or submission, or in the release notes if there is no such pull request.
+- Changes to this policy also require the repository owner's approval. The owner gives it by merging or by a comment on the pull request; the automated check does not verify it.
 - Model attribution under section 1 is required in every case.
 
 ### 2.2 How a required review is performed
